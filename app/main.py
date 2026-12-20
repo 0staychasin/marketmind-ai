@@ -17,6 +17,7 @@ class ProductIn(BaseModel):
     category: str = Field(min_length=2, max_length=60)
     price: float = Field(ge=0, le=10_000_000)
     tags: str = Field(default="", max_length=300)
+    stock_quantity: int = Field(default=0, ge=0, le=1000000)
 
 class CustomerIn(BaseModel):
     name: str = Field(min_length=2, max_length=100)
@@ -57,9 +58,13 @@ def dashboard():
         customers = db.execute("SELECT COUNT(*) FROM customers").fetchone()[0]
         campaigns = db.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0]
         sales = db.execute("SELECT COALESCE(SUM(quantity),0) FROM sales").fetchone()[0]
+        low_stock = db.execute("SELECT COUNT(*) FROM products WHERE stock_quantity <= 5").fetchone()[0]
+        stock_units = db.execute("SELECT COALESCE(SUM(stock_quantity),0) FROM products").fetchone()[0]
         revenue = db.execute("SELECT COALESCE(SUM(total),0) FROM sales").fetchone()[0]
-        top = db.execute("SELECT p.name, SUM(s.quantity) AS sales_count FROM sales s JOIN products p ON p.id=s.product_id GROUP BY p.id,p.name ORDER BY sales_count DESC LIMIT 5").fetchall()
-    return {"products": products, "customers": customers, "campaigns": campaigns, "sales": sales, "estimated_revenue": round(revenue, 2), "top_products": [dict(row) for row in top], "sales_source": "sample_and_recorded_transactions"}
+        top = db.execute("SELECT p.name, SUM(s.quantity) AS sales_count, ROUND(SUM(s.total),2) AS revenue FROM sales s JOIN products p ON p.id=s.product_id GROUP BY p.id,p.name ORDER BY sales_count DESC LIMIT 5").fetchall()
+        top_revenue = db.execute("SELECT p.name, ROUND(SUM(s.total),2) AS revenue, SUM(s.quantity) AS sales_count FROM sales s JOIN products p ON p.id=s.product_id GROUP BY p.id,p.name ORDER BY revenue DESC LIMIT 5").fetchall()
+        alerts = db.execute("SELECT id,name,stock_quantity FROM products WHERE stock_quantity <= 5 ORDER BY stock_quantity ASC LIMIT 8").fetchall()
+    return {"products": products, "customers": customers, "campaigns": campaigns, "sales": sales, "estimated_revenue": round(revenue, 2), "stock_units": stock_units, "low_stock_count": low_stock, "low_stock_products": [dict(row) for row in alerts], "top_products": [dict(row) for row in top], "top_revenue_products": [dict(row) for row in top_revenue], "sales_source": "sample_and_recorded_transactions"}
 
 @app.get("/api/products")
 def get_products():
@@ -69,7 +74,7 @@ def get_products():
 @app.post("/api/products", status_code=201)
 def add_product(item: ProductIn):
     with connect() as db:
-        cursor = db.execute("INSERT INTO products(name,category,price,tags) VALUES(?,?,?,?)", (item.name.strip(), item.category.strip(), item.price, item.tags.strip()))
+        cursor = db.execute("INSERT INTO products(name,category,price,tags,stock_quantity) VALUES(?,?,?,?,?)", (item.name.strip(), item.category.strip(), item.price, item.tags.strip(), item.stock_quantity))
         return dict(db.execute("SELECT * FROM products WHERE id=?", (cursor.lastrowid,)).fetchone())
 
 @app.delete("/api/products/{product_id}")
@@ -136,7 +141,10 @@ def add_sale(item: SaleIn):
     with connect() as db:
         product = db.execute("SELECT id,price FROM products WHERE id=?", (item.product_id,)).fetchone()
         if product is None: raise HTTPException(404, "Produkti nuk u gjet")
+        stock = db.execute("SELECT stock_quantity FROM products WHERE id=?", (item.product_id,)).fetchone()["stock_quantity"]
+        if item.quantity > stock: raise HTTPException(409, f"Stok i pamjaftueshëm. Në dispozicion: {stock} njësi.")
         total = round(product["price"] * item.quantity, 2)
         cursor = db.execute("INSERT INTO sales(product_id,quantity,unit_price,total) VALUES(?,?,?,?)", (item.product_id, item.quantity, product["price"], total))
+        db.execute("UPDATE products SET stock_quantity=stock_quantity-? WHERE id=?", (item.quantity, item.product_id))
         row = db.execute("SELECT s.*,p.name AS product_name FROM sales s JOIN products p ON p.id=s.product_id WHERE s.id=?", (cursor.lastrowid,)).fetchone()
         return dict(row)
