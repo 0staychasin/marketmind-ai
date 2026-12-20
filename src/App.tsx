@@ -26,25 +26,25 @@ Object.assign(sq,{
 });
 const t=(value:string)=>activeLanguage==='sq'?(sq[value]??value):value;
 const cash=(v:number,c='EUR')=>new Intl.NumberFormat(activeLanguage==='sq'?'sq-XK':'en-IE',{style:'currency',currency:c,maximumFractionDigits:2}).format(v||0);
-const DEMO_BUSINESS:Biz={id:'demo-workspace',name:'Northstar Retail',industry:'Retail',country:'Germany',currency:'EUR',default_low_stock_threshold:5};
+const DEMO_BUSINESS:Biz={id:'demo-workspace',name:'Mini Market Rina',industry:'Mini market',country:'Kosovo',currency:'EUR',default_low_stock_threshold:5};
 function makeDemoData(){
  const products:Prod[]=[
-  {id:'demo-p1',business_id:'demo-workspace',name:'Wireless Headphones',sku:'NS-AUD-001',category:'Electronics',description:'Bluetooth over-ear headphones',selling_price:49.99,cost_price:24,stock_quantity:25,low_stock_threshold:5},
-  {id:'demo-p2',business_id:'demo-workspace',name:'Smart Watch',sku:'NS-WEA-002',category:'Electronics',description:'Fitness and notifications smartwatch',selling_price:89.90,cost_price:48,stock_quantity:4,low_stock_threshold:5},
-  {id:'demo-p3',business_id:'demo-workspace',name:'Urban Backpack',sku:'NS-BAG-003',category:'Accessories',description:'Everyday commuter backpack',selling_price:39.50,cost_price:18,stock_quantity:18,low_stock_threshold:4},
-  {id:'demo-p4',business_id:'demo-workspace',name:'Running Shoes',sku:'NS-SHO-004',category:'Fashion',description:'Lightweight running shoes',selling_price:69,cost_price:35,stock_quantity:12,low_stock_threshold:4},
-  {id:'demo-p5',business_id:'demo-workspace',name:'Smart Desk Lamp',sku:'NS-HOM-005',category:'Home',description:'Adjustable LED desk lamp',selling_price:29.90,cost_price:12,stock_quantity:3,low_stock_threshold:5},
-  {id:'demo-p6',business_id:'demo-workspace',name:'Everyday Bottle',sku:'NS-ACC-006',category:'Accessories',description:'Reusable insulated bottle',selling_price:19.90,cost_price:7,stock_quantity:31,low_stock_threshold:6}
+  {id:'demo-p1',business_id:'demo-workspace',name:'Bukë e freskët',sku:'MR-001',category:'Furrë',description:'Bukë e freskët e ditës',selling_price:.50,cost_price:.30,stock_quantity:8,low_stock_threshold:5},
+  {id:'demo-p2',business_id:'demo-workspace',name:'Qumësht 1 L',sku:'MR-002',category:'Bulmet',description:'Qumësht i freskët 1 litër',selling_price:1.25,cost_price:.95,stock_quantity:12,low_stock_threshold:4},
+  {id:'demo-p3',business_id:'demo-workspace',name:'Vezë (10 copë)',sku:'MR-003',category:'Bulmet',description:'Pako me 10 vezë',selling_price:2.50,cost_price:1.90,stock_quantity:2,low_stock_threshold:4},
+  {id:'demo-p4',business_id:'demo-workspace',name:'Kafe 200 g',sku:'MR-004',category:'Pije',description:'Kafe e bluar 200 gram',selling_price:3.80,cost_price:2.90,stock_quantity:10,low_stock_threshold:3},
+  {id:'demo-p5',business_id:'demo-workspace',name:'Ujë 1,5 L',sku:'MR-005',category:'Pije',description:'Ujë i pijshëm 1,5 litra',selling_price:.65,cost_price:.35,stock_quantity:40,low_stock_threshold:10},
+  {id:'demo-p6',business_id:'demo-workspace',name:'Çokollatë qumështi',sku:'MR-006',category:'Ëmbëlsira',description:'Çokollatë me qumësht',selling_price:.90,cost_price:.60,stock_quantity:6,low_stock_threshold:8},
+  {id:'demo-p7',business_id:'demo-workspace',name:'Sheqer 1 kg',sku:'MR-007',category:'Ushqimore',description:'Sheqer i bardhë 1 kilogram',selling_price:1.15,cost_price:.85,stock_quantity:16,low_stock_threshold:5},
+  {id:'demo-p8',business_id:'demo-workspace',name:'Vaj luledielli 1 L',sku:'MR-008',category:'Ushqimore',description:'Vaj luledielli 1 litër',selling_price:1.75,cost_price:1.35,stock_quantity:10,low_stock_threshold:4},
+  {id:'demo-p9',business_id:'demo-workspace',name:'Çaj mali',sku:'MR-009',category:'Pije',description:'Çaj mali i tharë',selling_price:1.20,cost_price:.75,stock_quantity:7,low_stock_threshold:3},
+  {id:'demo-p10',business_id:'demo-workspace',name:'Detergjent enësh',sku:'MR-010',category:'Shtëpiake',description:'Detergjent për larjen e enëve',selling_price:1.45,cost_price:1.00,stock_quantity:8,low_stock_threshold:3},
+  {id:'demo-p11',business_id:'demo-workspace',name:'Biskota',sku:'MR-011',category:'Ëmbëlsira',description:'Biskota familjare',selling_price:.90,cost_price:.55,stock_quantity:20,low_stock_threshold:5},
+  {id:'demo-p12',business_id:'demo-workspace',name:'Sapun',sku:'MR-012',category:'Higjienë',description:'Sapun për duar',selling_price:.70,cost_price:.40,stock_quantity:12,low_stock_threshold:4}
  ];
  const sales:any[]=[],items:any[]=[];
- for(let m=-11;m<=0;m++) for(let j=0;j<2;j++){
-  const date=new Date();date.setDate(10+j*12);date.setMonth(date.getMonth()+m);
-  const p=products[(m+12+j*2+12)%products.length],quantity=1+((m+12+j)%4),id='demo-sale-'+(m+12)+'-'+j;
-  const total=Number((p.selling_price*quantity).toFixed(2));
-  sales.push({id,business_id:'demo-workspace',transaction_number:1200+(m+12)*2+j,total,created_by:null,created_at:date.toISOString()});
-  items.push({id:'demo-item-'+(m+12)+'-'+j,business_id:'demo-workspace',sale_id:id,product_id:p.id,product_name:p.name,quantity,unit_price:p.selling_price,unit_cost:p.cost_price,line_total:total});
- }
- const moves=products.slice(0,5).map((p,i)=>({id:'demo-move-'+i,business_id:'demo-workspace',product_id:p.id,movement_type:i===1?'restock':'sale',quantity_change:i===1?10:-2,stock_after:p.stock_quantity,note:i===1?'Weekly restock':'Sample inventory activity',sale_id:null,created_by:null,created_at:new Date(Date.now()-i*86400000).toISOString(),products:{name:p.name}}));
+ for(let day=6;day>=0;day--){const count=3+(day%3);for(let j=0;j<count;j++){const date=new Date();date.setDate(date.getDate()-day);date.setHours(8+j*2,15+j*7,0,0);const p=products[(day*3+j*5)%products.length],quantity=1+((day+j)%3),id='demo-sale-'+day+'-'+j,total=Number((p.selling_price*quantity).toFixed(2));sales.push({id,business_id:'demo-workspace',transaction_number:1400+(6-day)*5+j,total,created_by:null,created_at:date.toISOString()});items.push({id:'demo-item-'+day+'-'+j,business_id:'demo-workspace',sale_id:id,product_id:p.id,product_name:p.name,quantity,unit_price:p.selling_price,unit_cost:p.cost_price,line_total:total})}}
+ const moves=products.filter(p=>p.stock_quantity<=p.low_stock_threshold).map((p,i)=>({id:'demo-move-'+i,business_id:'demo-workspace',product_id:p.id,movement_type:'sale',quantity_change:-2,stock_after:p.stock_quantity,note:'Lëvizje shembull e stokut',sale_id:null,created_by:null,created_at:new Date(Date.now()-i*86400000).toISOString(),products:{name:p.name}}));
  return {products,sales,items,moves};
 }
 const csv=(rows:any[],file:string)=>{if(!rows.length)return;const keys=Object.keys(rows[0]);const text=[keys.join(','),...rows.map(r=>keys.map(k=>'"'+String(r[k]??'').replaceAll('"','""')+'"').join(','))].join('\\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=file;a.click();URL.revokeObjectURL(a.href)};
