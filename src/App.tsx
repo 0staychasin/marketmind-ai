@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 import {Routes,Route,Navigate,Link,useLocation} from 'react-router-dom';
 import {supabase,requireSupabase,supabaseConfigured} from './lib/supabase';
-import {LayoutDashboard,Package,Boxes,ShoppingCart,ChartNoAxesCombined,FileText,Settings,LogOut,Plus,Download,AlertTriangle,Wallet,Receipt,LockKeyhole,Search,Moon,Sun,Globe2,Copy,FileUp,RefreshCw,Minus,Trash2,Banknote,CreditCard} from 'lucide-react';
+import {LayoutDashboard,Package,Boxes,ShoppingCart,ChartNoAxesCombined,FileText,Settings,LogOut,Plus,Download,AlertTriangle,Wallet,Receipt,LockKeyhole,Search,Moon,Sun,Globe2,Copy,FileUp,RefreshCw } from 'lucide-react';
 import {AreaChart,Area,XAxis,YAxis,CartesianGrid,Tooltip,ResponsiveContainer,BarChart,Bar} from 'recharts';
 type Biz={id:string;name:string;industry:string;country:string;currency:string;default_low_stock_threshold:number};
 type Prod={id:string;business_id:string;name:string;sku:string|null;category:string;description:string;selling_price:number;cost_price:number|null;stock_quantity:number;low_stock_threshold:number};
