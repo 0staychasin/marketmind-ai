@@ -102,7 +102,7 @@ def monthly_analytics(months: int = 12):
     previous = series[-2]
     def change(now, before):
         if not before:
-            return 100.0 if now > 0 else 0.0
+            return None
         return round((now - before) / before * 100, 1)
     return {
         "months": series,
