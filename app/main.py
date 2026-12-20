@@ -66,6 +66,53 @@ def dashboard():
         alerts = db.execute("SELECT id,name,stock_quantity FROM products WHERE stock_quantity <= 5 ORDER BY stock_quantity ASC LIMIT 8").fetchall()
     return {"products": products, "customers": customers, "campaigns": campaigns, "sales": sales, "estimated_revenue": round(revenue, 2), "stock_units": stock_units, "low_stock_count": low_stock, "low_stock_products": [dict(row) for row in alerts], "top_products": [dict(row) for row in top], "top_revenue_products": [dict(row) for row in top_revenue], "sales_source": "sample_and_recorded_transactions"}
 
+
+@app.get("/api/analytics/monthly")
+def monthly_analytics(months: int = 12):
+    from datetime import date
+    months = max(3, min(months, 24))
+    today = date.today()
+    start_year, start_month = today.year, today.month - months + 1
+    while start_month <= 0:
+        start_year -= 1
+        start_month += 12
+    start_key = f"{start_year:04d}-{start_month:02d}"
+    with connect() as db:
+        rows = db.execute("""
+            SELECT strftime('%Y-%m', created_at) AS month,
+                   COALESCE(SUM(quantity),0) AS units,
+                   ROUND(COALESCE(SUM(total),0),2) AS revenue,
+                   COUNT(*) AS transactions
+            FROM sales
+            WHERE strftime('%Y-%m', created_at) >= ?
+            GROUP BY strftime('%Y-%m', created_at)
+            ORDER BY month
+        """, (start_key,)).fetchall()
+    by_month = {r["month"]: dict(r) for r in rows}
+    series = []
+    year, month = start_year, start_month
+    for _ in range(months):
+        key = f"{year:04d}-{month:02d}"
+        item = by_month.get(key, {"month": key, "units": 0, "revenue": 0, "transactions": 0})
+        series.append(item)
+        month += 1
+        if month == 13:
+            month, year = 1, year + 1
+    current = series[-1]
+    previous = series[-2]
+    def change(now, before):
+        if not before:
+            return 100.0 if now > 0 else 0.0
+        return round((now - before) / before * 100, 1)
+    return {
+        "months": series,
+        "current_month": current,
+        "previous_month": previous,
+        "revenue_change_pct": change(current["revenue"], previous["revenue"]),
+        "units_change_pct": change(current["units"], previous["units"]),
+        "comparison_note": "Krahasimi bëhet me muajin paraprak; muajt pa shitje paraqiten me zero."
+    }
+
 @app.get("/api/products")
 def get_products():
     with connect() as db:
