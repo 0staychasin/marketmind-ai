@@ -8,7 +8,7 @@ Projekt demonstrues për temën **AI në marketingun digjital dhe rekomandimin e
 - Backend: Python/FastAPI, SQLite, Pydantic. Frontend: HTML/CSS/JavaScript.
 - API docs: /docs; health: /api/health.
 
-Lokalisht: `pip install -r requirements.txt`, pastaj `uvicorn app.main:app --reload`.
+Udhëzuesi për prezantimin para profesorit: `PRESENTATION_GUIDE_SQ.md`. Përfshin skenarin 5–7 minuta, shembuj llogaritjesh, pyetje/përgjigje dhe kufizimet e prototipit.\n\nLokalisht: `pip install -r requirements.txt`, pastaj `uvicorn app.main:app --reload`.
 
 Render build: `pip install -r requirements.txt`
 Render start: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
