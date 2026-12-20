@@ -73,7 +73,7 @@ begin
     raise exception 'Shporta është bosh.';
   end if;
   if p_discount_pct is null or p_discount_pct < 0 or p_discount_pct > 100 then
-    raise exception 'Zbritja duhet të jetë nga 0% deri në 100%.';
+    raise exception 'Zbritja duhet të jetë nga 0%% deri në 100%%.';
   end if;
   if p_payment_method not in ('cash', 'card') then
     raise exception 'Mënyra e pagesës nuk është valide.';
